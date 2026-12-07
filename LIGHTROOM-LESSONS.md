@@ -73,7 +73,7 @@ To switch it off: **File > Plug-in Manager** > select PSMCP > **Disable** (or **
 
 | Job | Method |
 |---|---|
-| (none yet) | |
+| Match a reference image's look | `reference/match_reference.py` also writes `preset.xmp` (per-channel point curves, HSL, vignette, grain). Import it as a preset and apply it to a named virtual copy. Not yet tried in Lightroom (2026-12-07). |
 
 ## 6. Findings and rules
 
@@ -81,3 +81,4 @@ To switch it off: **File > Plug-in Manager** > select PSMCP > **Disable** (or **
 |---|---|---|---|
 | Lightroom Classic can't be scripted from outside | No COM / AppleScript dictionary | Drive it through our own SDK plugin talking over localhost | plan |
 | First check (2026-12-07) couldn't reach the computer | Claude app on the Photoshop computer not open/linked to the project | Before Photoshop/Lightroom work, check the computer is linked; ask Mihai to open the Claude desktop app there | rule |
+| Reference-match preset can't use blend modes | Lightroom has none; HSL has 8 ranges vs Photoshop's 6 and different slider strengths | The preset's curves are direct per-channel matches; treat it as a starting point and check the virtual copy | rule |

@@ -97,6 +97,7 @@ classes for a single job still need a new name per run (`Jb1`, `Jb2`...).
 | Pushing a door/window back | Scale the assembly about the vanishing point (eye level from the perspective lines), add a reveal (base grey with blotch and grain, inset 3 px to keep the ink outline) and a recess floor. |
 | Extending a column | Rebuild the side face from the layer behind (it must stay connected to the wall), per-row mean colour plus the image's own grain tiled from a flat area (sd of the grain should match the original, ~2.7 not 4+). Trim the layer mask to the column outline. |
 | Arches | Fit a circle (or polynomial) to edge points measured on the image, then build reveal and frame from the fit. |
+| Match a reference image's look (grade, contrast, grain, vignette) | `REFERENCE-MATCHING.md`: `reference/match_reference.py` plans one group of named adjustment layers (vignette, tone Curves in Luminosity, colour Curves in Color, Hue/Sat by range, grain on grey Overlay), previews it, and writes `apply.jsx`. Not yet run in Photoshop (2026-12-07). |
 
 ## 5. Mistakes and rules
 
@@ -116,3 +117,5 @@ classes for a single job still need a new name per run (`Jb1`, `Jb2`...).
 | Rebuilt area hidden under a user layer | User had added "Remove tool edits" on top | List layers before placing; hide (never delete) the user's layer and say so | rule |
 | Measuring and checks slow | `GetPixel` per pixel, a fresh `Add-Type` compile per run, whole-image compressed PNG exports | Use the helper kit: `Read-PsImage` (LockBits), cached DLL, `Export-PsView -Rect` uncompressed | rule (untested) |
 | Patch placement needed manual margin maths | Paste trims transparent margins | `Add-PsPatch` measures the PNG's content offset itself; pass where the PNG's top-left corner goes | rule (untested) |
+| Reference match planned the vignette after the tone curve and came out too dark (synthetic test, 2026-12-07) | The tone match already copied the reference's darker corners into the global curve, then the vignette darkened again | Vignette layer goes at the bottom of the match group; tone and colour are matched on top of it | fixed |
+| Histogram matching overfits when reference and target show different things (sky turned teal in the test) | Quantile matching assumes similar content | Use `--strength 0.5-0.7`, match comparable crops (sky to sky), or take only the colour layer | rule |
