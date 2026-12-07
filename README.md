@@ -1,7 +1,9 @@
 # PSMCP: Photoshop and Lightroom with Claude
 
 How Claude edits presentation images in Adobe Photoshop (facade options, entrance and reception views)
-by driving Photoshop over COM from PowerShell.
+over COM from PowerShell, and in Adobe Lightroom Classic.
+
+**Starting a Claude project for this repo? See [QUICKSTART.md](QUICKSTART.md).**
 
 This repo was split out of [MCP-Rev](https://github.com/vmihai2009-jpg/MCP-Rev) on 2026-12-07 so the Photoshop
 work is kept apart from the Revit add-ins. The git history of the Photoshop files came with it.
