@@ -13,12 +13,14 @@ work is kept apart from the Revit add-ins. The git history of the Photoshop file
 | File | What it is |
 |---|---|
 | [`QUICKSTART.md`](QUICKSTART.md) | Project name, instructions and first message for a new Claude project. |
+| [`photoshop/`](photoshop/) | Helper kit: `PSMCP.psm1` (PowerShell commands), `psmcp.jsx` (Photoshop script library), `PsmcpPixels.cs` (fast pixel reading). See section 2 of the lessons. |
 | [`PHOTOSHOP-LESSONS.md`](PHOTOSHOP-LESSONS.md) | Standing rules, how to drive Photoshop (COM + JavaScript + Action Manager), the pixel pipeline, checks, methods that worked, and every mistake so far with the rule that prevents it. **Read this before any Photoshop session.** |
 | [`LIGHTROOM-LESSONS.md`](LIGHTROOM-LESSONS.md) | Same for Lightroom Classic: rules, the plugin plan (`lightroom/`), install clicks, findings. **Read this before any Lightroom session.** |
 
-There is no code to build yet: Claude drives Photoshop with PowerShell one-liners
-(`New-Object -ComObject Photoshop.Application`, then `DoJavaScript`). If scripts or an MCP server for
-Photoshop or Lightroom are added later, they go in this repo, not in MCP-Rev.
+Claude drives Photoshop over COM from PowerShell (`New-Object -ComObject Photoshop.Application`, then
+`DoJavaScript`), through the helper kit in `photoshop/`. A proper MCP server built on that kit is the next
+step once the kit has been tested on the real machine; Adobe's own local Photoshop MCP (private beta planned
+for early 2027) is worth checking first. Scripts and servers for Photoshop or Lightroom go in this repo, not in MCP-Rev.
 
 ## Teach the repo
 
