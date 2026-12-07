@@ -24,6 +24,27 @@ Add a row to section 5 in the same commit as any new finding (the "teach the rep
 
 ## 2. How to drive Photoshop
 
+**Start with the helper kit** in `photoshop/` (added 2026-12-07, not yet run on Mihai's machine: the first
+session that uses it tests each function on a scratch copy and fixes or notes what fails here):
+`Import-Module <repo>\photoshop\PSMCP.psm1 -Force`, then `Get-PsState` (whole stack in one call),
+`Export-PsView -Rect l,t,r,b -Scale 3` (cropped/zoomed check view), `Read-PsImage` (fast pixels),
+`New-PsOption` (rule 1), `Add-PsPatch` (pixel pipeline step 4) and `Invoke-Psmcp -Body '...'` for anything else.
+The raw steps below are what the kit does; use them only for what it doesn't cover.
+
+### Speed rules (from comparing PSMCP with other Photoshop MCP projects, 2026-12-07)
+
+- **One round trip per step.** Put a whole step (find layers, change, return names and bounds) in one
+  `DoJavaScript` call that returns JSON, not one call per property.
+- **One Undo per named change.** Wrap a change in `PSMCP.step(label, fn)` (`suspendHistory`): Mihai can undo it in
+  one go, and it's faster than writing many history states.
+- **List layers with Action Manager** (`executeActionGet` by index, as `PSMCP.layers()` does), not by looping over
+  the DOM: much faster on big stacks.
+- **Export only what you look at.** Crop to the changed area before flattening, and save PNGs uncompressed
+  (`compression = 0`) for measuring. Whole-image compressed exports are the slowest step in a check.
+- **Never use `GetPixel`/`SetPixel` in loops.** Load the PNG once with `LockBits` (`Psmcp.Img`): roughly 50-100x faster.
+- **Compile C# once.** `PsmcpPixels.cs` is compiled to a cached DLL named by its hash; put new pixel code in that
+  file (C# 5 syntax) instead of a fresh `Add-Type` class per run.
+
 - COM from PowerShell: `$ps = New-Object -ComObject Photoshop.Application; $ps.DoJavaScript($js)`. The last
   expression of the script is the return value - return layer names and bounds to confirm what happened.
 - Start every script with `app.displayDialogs = DialogModes.NO; app.preferences.rulerUnits = Units.PIXELS;`
@@ -52,7 +73,8 @@ For anything precise (frames, brick, reveals) don't paint in Photoshop; compute 
 5. **Export again and look** (section 3).
 
 `Add-Type` traps: warnings are errors (no unused variables), and a type can't be redefined in the same
-PowerShell session - give each run's class a new name (`Jb1`, `Jb2`...).
+PowerShell session. Shared code goes in `photoshop/PsmcpPixels.cs` (compiled once, cached by hash); one-off
+classes for a single job still need a new name per run (`Jb1`, `Jb2`...).
 
 ## 3. Checking a result
 
@@ -92,3 +114,5 @@ PowerShell session - give each run's class a new name (`Jb1`, `Jb2`...).
 | Courses "don't look angled", shadow "looks weird" | Slope too subtle (~8 px over 210 px); flat shadow band against sloping courses | Make the angle clearly visible (~16 px) and run the shadow edge parallel to the courses | fixed |
 | Bottom rows smeared | Resampling pulled sill pixels into the brick | Clamp source rows to the brick panel (stop 2-3 rows above the sill) | fixed |
 | Rebuilt area hidden under a user layer | User had added "Remove tool edits" on top | List layers before placing; hide (never delete) the user's layer and say so | rule |
+| Measuring and checks slow | `GetPixel` per pixel, a fresh `Add-Type` compile per run, whole-image compressed PNG exports | Use the helper kit: `Read-PsImage` (LockBits), cached DLL, `Export-PsView -Rect` uncompressed | rule (untested) |
+| Patch placement needed manual margin maths | Paste trims transparent margins | `Add-PsPatch` measures the PNG's content offset itself; pass where the PNG's top-left corner goes | rule (untested) |
