@@ -1,0 +1,83 @@
+# Lightroom Classic lessons
+
+How Claude drives Adobe Lightroom Classic on Mihai's computer, and every finding so far with the rule
+that goes with it. Started 2026-12-07. **Read this before any Lightroom work.** Add a row to section 6 in
+the same commit as any new finding ("teach the repo"). Photoshop is in `PHOTOSHOP-LESSONS.md`.
+
+## 1. Standing rules (Mihai's, Lightroom version)
+
+1. **Every change goes in a new option:** a virtual copy (named after the option and the date) or a named
+   develop snapshot. Never change the master photo's settings.
+2. **One change, one named snapshot or preset,** named for what it does. Redo by replacing the snapshot,
+   not by stacking new ones.
+3. **Never export over a file, and never write to the real catalog** until Mihai says so. All testing is on
+   a copy of a catalog.
+4. **Don't touch Mihai's own edits, snapshots, presets or collections.** If one clashes, say so.
+5. **Look before you report:** export a JPEG preview of the result and check zoomed crops before saying
+   it is done.
+
+## 2. How Claude drives Lightroom Classic
+
+Lightroom Classic has no COM or scripting window. The only way in is a plugin written with Adobe's
+Lightroom Classic SDK (Lua), which Lightroom loads itself. The plan:
+
+- **Plugin:** `lightroom/PSMCP.lrdevplugin/` in this repo (a folder ending `.lrdevplugin` is what
+  Lightroom recognises). Files: `Info.lua` (name, id `com.barrgazetas.psmcp`, menu items),
+  `Bridge.lua` (the listener), `Commands.lua` (what each command does).
+- **How Claude talks to it:** when Lightroom starts, the plugin opens a listener on the computer itself
+  only (localhost, using the SDK's `LrSocket`, two ports: one for commands, one for answers). Nothing is
+  reachable from outside the computer. Claude sends one line of JSON per command from PowerShell
+  (Windows) or the terminal (Mac) and reads the answer, the same way it drives Photoshop over COM.
+- **Commands, first version (read-only first, then safe writes):**
+
+  | Command | What it does | Writes to catalog? |
+  |---|---|---|
+  | `ping` | Lightroom and plugin versions, catalog path | no |
+  | `listSelected` / `find` | Photos selected or matching a name: file, size, rating, virtual copy or master | no |
+  | `getDevelop` | Read a photo's current develop settings and snapshot names | no |
+  | `exportPreview` | Export a JPEG of a photo to a temp folder for Claude to look at (never next to the original) | no |
+  | `makeVirtualCopy` | Make a named virtual copy (the "new option") | yes |
+  | `applyDevelop` | Apply named settings to a virtual copy (exposure, white balance, highlights, etc.) | yes |
+  | `snapshot` | Save a named develop snapshot on the virtual copy | yes |
+
+  Writes go through `catalog:withWriteAccessDo` with a readable history name, so each one shows in
+  Lightroom's History panel and can be undone with Ctrl/Cmd+Z.
+- **Safety switch:** the plugin refuses every "yes" command unless the open catalog's file name contains
+  `TEST` (e.g. `Photos TEST.lrcat`). Mihai lifts this in the plugin's settings only when he says so.
+- **Until the plugin works:** do Lightroom-style edits with Camera Raw inside Photoshop, as a smart filter
+  (same engine, same sliders).
+
+## 3. Installing the plugin (what Mihai clicks)
+
+One-off, about two minutes:
+1. Make the test catalog: close Lightroom, find the catalog folder (Lightroom shows it under
+   **Edit > Catalog Settings > General > Location** on Windows, **Lightroom Classic > Catalog Settings** on
+   Mac), copy the whole folder, and rename the `.lrcat` file in the copy so it contains `TEST`.
+   (Claude can do this copy itself once the computer is linked.)
+2. Open the copy: **File > Open Catalog...** and pick the `TEST` file.
+3. **File > Plug-in Manager...** > **Add** (bottom left) > choose the folder
+   `PSMCP\lightroom\PSMCP.lrdevplugin` > **Select Folder** / **Add Plug-in**.
+4. Check it shows a green light and "Installed and running", then **Done**.
+5. If Windows Firewall asks about Lightroom, choose **Cancel** / do not allow: the plugin only needs the
+   computer itself, not the network.
+
+To switch it off: **File > Plug-in Manager** > select PSMCP > **Disable** (or **Remove**).
+
+## 4. Checking a result
+
+- Export a preview (`exportPreview`) and look at 1x and 2-4x crops of the changed areas.
+- Compare `getDevelop` before and after: only the intended settings should change.
+- Confirm the master photo's settings are unchanged.
+
+## 5. Methods that worked
+
+| Job | Method |
+|---|---|
+| (none yet) | |
+
+## 6. Findings and rules
+
+| Seen | Cause | Rule | State |
+|---|---|---|---|
+| Lightroom Classic can't be scripted from outside | No COM / AppleScript dictionary | Drive it through our own SDK plugin talking over localhost | plan |
+| First check (2026-12-07) couldn't reach the computer | Claude app on the Photoshop computer not open/linked to the project | Before Photoshop/Lightroom work, check the computer is linked; ask Mihai to open the Claude desktop app there | rule |
