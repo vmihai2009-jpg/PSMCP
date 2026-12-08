@@ -145,6 +145,10 @@ $.global.PSMCP = (function () {
         try {
             if (o.rect) x.crop([o.rect[0], o.rect[1], o.rect[2], o.rect[3]]);
             x.flatten();
+            // Wide-gamut documents (Lightroom sends ProPhoto RGB) look orange and flat when their
+            // numbers are read as sRGB: convert the throwaway copy so previews match the screen.
+            try { if (x.colorProfileName !== 'sRGB IEC61966-2.1')
+                x.convertProfile('sRGB IEC61966-2.1', Intent.RELATIVECOLORIMETRIC, true, false); } catch (eP) {}
             if (o.scale && o.scale !== 1) {
                 x.resizeImage(UnitValue(Math.round(px(x.width) * o.scale), 'px'), null, null,
                     o.scale > 1 ? ResampleMethod.NEARESTNEIGHBOR : ResampleMethod.BICUBIC);
@@ -152,6 +156,7 @@ $.global.PSMCP = (function () {
             var opt = new PNGSaveOptions();
             try { opt.compression = (o.compression === undefined) ? 0 : o.compression; } catch (e1) {}
             opt.interlaced = false;
+            try { opt.embedColorProfile = true; } catch (eE) {}
             x.saveAs(new File(path), opt, true);
             res = { path: path, width: px(x.width), height: px(x.height), rect: o.rect || null, scale: o.scale || 1 };
         } finally {
