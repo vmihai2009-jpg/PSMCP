@@ -7,5 +7,5 @@ here=${0:A:h}; f=${1:A}
 tmp=$(mktemp -t psmcp).jsx
 { echo "\$.evalFile(File(\"$here/psmcp.jsx\"));"
   echo 'PSMCP.init(); var R = PSMCP.call(function(){'; cat "$f"; echo '}); R;'; } > "$tmp"
-osascript -e "tell application id \"com.adobe.Photoshop\" to do javascript file (POSIX file \"$tmp\")"
+osascript -e "with timeout of 900 seconds" -e "tell application id \"com.adobe.Photoshop\" to do javascript file (POSIX file \"$tmp\")" -e "end timeout"
 rm -f "$tmp"
