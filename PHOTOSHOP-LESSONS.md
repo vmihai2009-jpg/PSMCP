@@ -31,6 +31,18 @@ session that uses it tests each function on a scratch copy and fixes or notes wh
 `New-PsOption` (rule 1), `Add-PsPatch` (pixel pipeline step 4) and `Invoke-Psmcp -Body '...'` for anything else.
 The raw steps below are what the kit does; use them only for what it doesn't cover.
 
+### On a Mac (Mihai's MacBook Pro, Photoshop 2027, tested 2026-12-08)
+
+No COM on macOS, and the PowerShell module doesn't run there. What works:
+- `osascript -e 'tell application id "com.adobe.Photoshop" to do javascript file (POSIX file "/path/step.jsx")'`.
+  Use the bundle id, not the app name: two versions (2026 and 2027) are installed and the id picks the running one.
+- `photoshop/psmcp-mac.sh step.jsx` wraps that: loads `psmcp.jsx`, runs the step body inside `PSMCP.call`, returns JSON.
+  `PSMCP.step`, `PSMCP.layers`, `PSMCP.exportView` all work unchanged on the Mac.
+- No numpy / Pillow in the Mac's python3, so `reference/match_reference.py` can't run there as is; use `sips`
+  for image conversion, or run the analyser in the cloud workspace.
+- Files sent from Lightroom ("Edit in Photoshop") open from `TemporaryEdits` or a `/private/var/folders/...` temp
+  path: never save there without asking where it should go.
+
 ### Speed rules (from comparing PSMCP with other Photoshop MCP projects, 2026-12-07)
 
 - **One round trip per step.** Put a whole step (find layers, change, return names and bounds) in one
@@ -97,6 +109,7 @@ classes for a single job still need a new name per run (`Jb1`, `Jb2`...).
 | Pushing a door/window back | Scale the assembly about the vanishing point (eye level from the perspective lines), add a reveal (base grey with blotch and grain, inset 3 px to keep the ink outline) and a recess floor. |
 | Extending a column | Rebuild the side face from the layer behind (it must stay connected to the wall), per-row mean colour plus the image's own grain tiled from a flat area (sd of the grain should match the original, ~2.7 not 4+). Trim the layer mask to the column outline. |
 | Arches | Fit a circle (or polynomial) to edge points measured on the image, then build reveal and frame from the fit. |
+| Poster look: dark red, painterly, "grainy gradient" (DJ photo DSCF6828, 2026-12-08) | Group `Poster - dark red 08.12`, bottom to top: smart-object copy with Median 3 + Surface Blur 12/20 as smart filters (kills the camera noise, leaves painterly blotches); Curves lift `0,0 25,42 70,118 140,190 255,255` (a blue/purple photo is dark in luminance, so lift before mapping); Posterize 7 at 55 %; Gradient Map `#0C0205 0, #3A060C 18, #8C1218 42, #D64636 68, #F4C4AA 90, #FCECDE 100`; radial gradient fill (cream to red, 260 % scale, 65 %) masked to the bright wall + a feathered rectangle kept off the laptop and edges; 50 % grey Overlay grain (Add Noise 5 % mono + Blur 0.6, 80 %); vignette = empty solid-colour layer at fill 0 with Inner Glow (multiply, near-black, 75 %, 250 px). |
 | Match a reference image's look (grade, contrast, grain, vignette) | `REFERENCE-MATCHING.md`: `reference/match_reference.py` plans one group of named adjustment layers (vignette, tone Curves in Luminosity, colour Curves in Color, Hue/Sat by range, grain on grey Overlay), previews it, and writes `apply.jsx`. Not yet run in Photoshop (2026-12-07). |
 
 ## 5. Mistakes and rules
@@ -119,3 +132,9 @@ classes for a single job still need a new name per run (`Jb1`, `Jb2`...).
 | Patch placement needed manual margin maths | Paste trims transparent margins | `Add-PsPatch` measures the PNG's content offset itself; pass where the PNG's top-left corner goes | rule (untested) |
 | Reference match planned the vignette after the tone curve and came out too dark (synthetic test, 2026-12-07) | The tone match already copied the reference's darker corners into the global curve, then the vignette darkened again | Vignette layer goes at the bottom of the match group; tone and colour are matched on top of it | fixed |
 | Histogram matching overfits when reference and target show different things (sky turned teal in the test) | Quantile matching assumes similar content | Use `--strength 0.5-0.7`, match comparable crops (sky to sky), or take only the colour layer | rule |
+| `match-layers.jsx` failed to load: "Invalid enumeration value" (first real run, 2026-12-08) | Used `BlendMode.COLOR`; the DOM name is `BlendMode.COLORBLEND` | Fixed in `reference/match-layers.jsx` | fixed |
+| Listing layers stopped with "Error 1200" on a filter layer ("Grain 1") in Photoshop 2027 | `ArtLayer.kind` throws on newer layer types | Use `PSMCP.layers()` (Action Manager), or wrap `.kind` in try | rule |
+| New grain and vignette layers landed outside the option group | `d.artLayers.add()` adds at document level; the next layer was then made above it | After making a layer, `move(group, PLACEATBEGINNING)`; check depth in `PSMCP.layers()` | fixed |
+| Gradient map turned the people almost black | Purple/blue light has low luminance; the map reads luminance | Lift the curve under the map first (shadows up ~+15, mids +45) | fixed |
+| Radial glow made a "sun" hotspot, then a hazy rectangle over the laptop | Gradient scale too small (110 %), then the rectangle mask reached the edges | Scale ~260 %, keep the feathered mask well inside the surface it lights, check the edges in a crop | fixed |
+| Reference images from the chat weren't on the Mac | Chat attachments don't reach the device session | Ask Mihai to drop references in `~/Documents/Claude Stuff` (or give a path) before matching | rule |

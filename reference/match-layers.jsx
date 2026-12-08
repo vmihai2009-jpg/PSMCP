@@ -16,7 +16,7 @@
 function cTID(s) { return charIDToTypeID(s); }
 function sTID(s) { return stringIDToTypeID(s); }
 
-var PSMCP_BLEND = { normal: BlendMode.NORMAL, luminosity: BlendMode.LUMINOSITY, color: BlendMode.COLOR,
+var PSMCP_BLEND = { normal: BlendMode.NORMAL, luminosity: BlendMode.LUMINOSITY, color: BlendMode.COLORBLEND,
                     overlay: BlendMode.OVERLAY, softlight: BlendMode.SOFTLIGHT, multiply: BlendMode.MULTIPLY,
                     screen: BlendMode.SCREEN };
 
