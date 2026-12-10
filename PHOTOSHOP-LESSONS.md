@@ -132,6 +132,8 @@ classes for a single job still need a new name per run (`Jb1`, `Jb2`...).
 | Inserting a layer between a base layer and Mihai's clipped Curves released his clip (2026-12-09); `layer.grouped = true` then did nothing | DOM `grouped` is unreliable here | Check clipping with `executeActionGet(...).getBoolean(sTID("group"))`; clip with AM `GrpL` on the selected layer, bottom-up, and restore the user's clip |
 | First light-slot glow (Levels 238-255 on a stamp) also caught the white column and right wall: blotchy bloom | Those surfaces sit at 227-240 after the white-balance curve | Threshold at 250 and black out everything that isn't the glow's surface before blurring | fixed |
 
+| Swap one door for design options via ChatGPT close-ups (lobby cycle door, 2026-12-10) | Crop only the door area (200 x 240 px round the door), upscale 4x, send just that with the reference photo: ChatGPT renders the door at usable detail and keeps edges within ~1 %. Register each output back to the doc in C# (grey SSD on the wall/floor round the door, door rect and people excluded; coarse scale/offset grid then 4 refinements: s 5.74 / 5.64 vs 5.725 nominal, rms ~5), per-channel gain from the wall ring (ChatGPT warms the wall 2-9 %), 6x6 area-average downsample, 1.5 px feathered rect alpha on the door frame only. One group per option at the top of the stack (`Cycle door A - glazed 10.12` visible, `B - bronze clad` hidden); neighbouring lift untouched. No Python on this PC: do pixel work in C# |
+
 ## 5. Mistakes and rules
 
 | Seen | Cause | Rule | State |
