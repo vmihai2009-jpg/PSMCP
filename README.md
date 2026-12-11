@@ -15,7 +15,7 @@ work is kept apart from the Revit add-ins. The git history of the Photoshop file
 | [`QUICKSTART.md`](QUICKSTART.md) | Project name, instructions and first message for a new Claude project. |
 | [`photoshop/`](photoshop/) | Helper kit: `PSMCP.psm1` (PowerShell commands), `psmcp.jsx` (Photoshop script library), `PsmcpPixels.cs` (fast pixel reading). See section 2 of the lessons. |
 | [`REFERENCE-MATCHING.md`](REFERENCE-MATCHING.md) | Giving an image the look of a reference: what Mihai provides, the analyser and layer builder (`reference/`), masks for local looks, limits. |
-| [`skills/`](skills/) | Saved copies of the two Claude skills (day-to-day presentation work, reference-style matching). |
+| [`skills/`](skills/) | Saved copies of the Claude skills: day-to-day presentation work, reference-style matching, `cgi-markup-prompts` (whitecard + mark-up to a ChatGPT/Gemini prompt pack) and `cgi-chatgpt-direct` (Claude runs those prompts in ChatGPT through Claude in Chrome; needs `cgi-markup-prompts`). To install one, copy its folder into `%USERPROFILE%\.claude\skills\`. |
 | [`PHOTOSHOP-LESSONS.md`](PHOTOSHOP-LESSONS.md) | Standing rules, how to drive Photoshop (COM + JavaScript + Action Manager), the pixel pipeline, checks, methods that worked, and every mistake so far with the rule that prevents it. **Read this before any Photoshop session.** |
 | [`LIGHTROOM-LESSONS.md`](LIGHTROOM-LESSONS.md) | Same for Lightroom Classic: rules, the plugin plan (`lightroom/`), install clicks, findings. **Read this before any Lightroom session.** |
 
